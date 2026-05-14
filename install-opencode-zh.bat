@@ -2,56 +2,53 @@
 setlocal enabledelayedexpansion
 
 echo ========================================
-echo   OpenCode 中文版安装脚本
+echo   OpenCode Chinese Version Installer
 echo ========================================
 echo.
 
-REM 检查 bun 是否安装
 where bun >nul 2>&1
 if %errorlevel% neq 0 (
-    echo [错误] 未找到 bun，请先安装 bun：
+    echo [ERROR] bun not found. Please install bun first:
     echo   powershell -Command "irm bun.sh/install.ps1 | iex"
     pause
     exit /b 1
 )
 
-REM 设置路径
 set INSTALL_DIR=%USERPROFILE%\opencode-zh
 set PATCH_FILE=%~dp0opencode-zh.patch
 
-REM 检查补丁文件是否存在
 if not exist "%PATCH_FILE%" (
-    echo [错误] 未找到补丁文件: %PATCH_FILE%
+    echo [ERROR] Patch file not found: %PATCH_FILE%
     pause
     exit /b 1
 )
 
-echo [1/4] 克隆 opencode 仓库...
+echo [1/4] Cloning opencode repo...
 if exist "%INSTALL_DIR%" (
-    echo      仓库已存在，跳过克隆
+    echo      Repo exists, skipping clone
 ) else (
     git clone --depth 1 --branch dev https://github.com/anomalyco/opencode.git "%INSTALL_DIR%"
     if %errorlevel% neq 0 (
-        echo [错误] 克隆仓库失败
+        echo [ERROR] Failed to clone repo
         pause
         exit /b 1
     )
 )
 
-echo [2/4] 应用中文补丁...
+echo [2/4] Applying Chinese patch...
 cd /d "%INSTALL_DIR%"
 git apply "%PATCH_FILE%"
 if %errorlevel% neq 0 (
-    echo [警告] 补丁可能已应用过，尝试继续...
+    echo [WARNING] Patch may already be applied, continuing...
 )
 
-echo [3/4] 安装依赖...
+echo [3/4] Installing dependencies...
 bun install
 if %errorlevel% neq 0 (
-    echo [警告] 部分依赖安装失败（可能缺少 C++ 编译器），继续尝试...
+    echo [WARNING] Some dependencies failed, continuing...
 )
 
-echo [4/4] 创建启动脚本...
+echo [4/4] Creating launcher...
 (
     echo @echo off
     echo set PATH=%%USERPROFILE%%\.bun\bin;%%PATH%%
@@ -61,13 +58,13 @@ echo [4/4] 创建启动脚本...
 
 echo.
 echo ========================================
-echo   安装完成！
+echo   Installation Complete!
 echo ========================================
 echo.
-echo 使用方式：
-echo   1. 双击桌面的 opencode-cn.bat
-echo   2. 或者运行: %USERPROFILE%\Desktop\opencode-cn.bat
+echo Usage:
+echo   1. Double click opencode-cn.bat on Desktop
+echo   2. Or run: %USERPROFILE%\Desktop\opencode-cn.bat
 echo.
-echo 项目目录: %INSTALL_DIR%
+echo Project dir: %INSTALL_DIR%
 echo.
 pause
